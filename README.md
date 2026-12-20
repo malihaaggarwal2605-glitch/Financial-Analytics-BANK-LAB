@@ -1,60 +1,57 @@
-# BankLab • Financial Analytics
+# BankLab | Indian bank stocks
 
-**How much does the choice of sample change the result?** Explore RBL Bank, IDFC First Bank, Axis Bank and HDFC Bank over two overlapping windows ending 18 December 2026. Try new portfolio weights, refit a bank model and test a moving-average strategy with transaction costs.
+RBL Bank gained **154.57%** over five years. Along the way, it fell **56.62%** from a previous peak. Combining it with Axis Bank reduced the worst drawdown to **33.70%** in a portfolio rebalanced daily to 40% RBL and 60% Axis.
 
-![BankLab market overview with growth of ₹100 and the five-year allocation](docs/overview.png)
+BankLab compares RBL Bank, IDFC First Bank, Axis Bank and HDFC Bank over one and five years ending 18 December 2026. Both windows include the same final year.
 
-[Classroom demonstration](DEMO.md) · [Methods and reproducibility](docs/RESEARCH.md) · [Original notebooks](notebooks) · [Submitted results](results)
+![BankLab dashboard showing the growth of ₹100 and the five-year portfolio weights](docs/overview.png)
 
-## Open the app
+[Portfolio results](results/Portfolio_Optimisation_5Y_Results.xlsx) · [Trading results](results/Algo_Trading_5Y_Results.xlsx) · [ARDL estimates](results/ARDL_5Y_Results.xlsx) · [Python notebooks](notebooks)
 
-**On a computer** — Download [index.html](index.html) using GitHub's **Download raw file** button. Open the saved file in Chrome or Edge. The page includes the charts, source tables, Excel files, calculations and fonts. It works without a server or network. GitHub's file preview displays source or a size warning.
+## How much RBL exposure was worth taking?
 
-**For the instructor** — Use the private Streamlit invitation to open the interactive app. Sign in with the invited email. Select **Demo guide** to move between six examples. The app has no trading connection and saves no personal portfolio.
+Using one year of returns, the long-only portfolio with the highest Sharpe ratio put every rupee into RBL. Over five years, the same calculation gave Axis the larger share.
 
-## Upload to GitHub
+| Five-year allocation | Annualised mean return | Annualised volatility | Sharpe ratio | Worst drawdown |
+|---|---:|---:|---:|---:|
+| 100% RBL | 28.46% | 43.02% | 0.511 | −56.62% |
+| 50% RBL · 50% Axis | 23.25% | 28.58% | 0.586 | −36.56% |
+| 40% RBL · 60% Axis | 22.20% | 26.58% | 0.591 | −33.70% |
 
-1. Extract the project ZIP on your computer. Locate the directory containing this README, `streamlit_app.py`, `requirements.txt` and `index.html`.
-2. In [GitHub](https://github.com/new), create **bank-lab**. Choose **Private**. Leave README, licence and .gitignore initialisation off.
-3. Use **uploading an existing file** in the empty repository. Drag the extracted files and folders together into the upload area. Keep the project files at the top level. Do not upload the ZIP or drag the enclosing folder. The two archives named `charts.zip` inside results stay zipped.
-4. Commit to **main**. Check that this page displays with the screenshot and that the three files from step 1 are at the top level. The screenshot also confirms the docs folder was uploaded.
+The 50/50 split came within **0.005** of the best Sharpe ratio. The stronger reason to favour the 40/60 mix in this sample was its smaller drawdown. For a portfolio review, compare both allocations against the same loss limit before settling on weights.
 
-## Give the instructor a private app link
+## Which trading results survived costs?
 
-1. Sign in to [Streamlit Community Cloud](https://share.streamlit.io/) with your GitHub account. Grant access to the private repository. If the repo is missing, check private repository permissions in Streamlit account settings.
-2. Select **Create app** and the option to deploy your own app from GitHub. Enter the following settings.
+The filtered strategy trades moving-average crossovers when momentum and volume confirm the signal. The table shows cumulative five-year returns. The cost scenario charges 0.10% on each entry and exit and leaves buy and hold unchanged.
 
-| Field | Value |
-|---|---|
-| Repository | Your GitHub username followed by `/bank-lab` |
-| Branch | `main` |
-| Main file path | `streamlit_app.py` |
-| Advanced settings → Python | 3.12 |
-| Secrets | Leave blank |
+| Bank | Buy and hold | Filtered strategy before costs | After 10 bps per side |
+|---|---:|---:|---:|
+| HDFC Bank | 31.39% | 38.72% | **35.02%** |
+| RBL Bank | 154.57% | 159.27% | 154.13% |
+| Axis Bank | 109.44% | 83.81% | 79.98% |
+| IDFC First Bank | 79.77% | 17.77% | 15.44% |
 
-3. Select **Deploy**. Verify the five-year overview appears and open **Data library** to check the workbook download.
-4. In the app's sharing settings, verify **Only specific people can view this app**. In **Share**, invite the instructor's email as a viewer. Send the generated `.streamlit.app` URL. Accessing the private app requires signing in with the invited email. A GitHub collaborator invitation is unnecessary for a viewer.
-5. Test the link in a private browser window. A signed-out visitor should encounter a sign-in page. An authorised viewer can read and download the underlying results. Anyone who receives the offline HTML can also access those results.
+**HDFC was the only bank still ahead after costs.** Its advantage narrowed to 3.63 percentage points across 14 trades. At 20 basis points per side the strategy was roughly level with buy and hold. At 21 it fell behind.
 
-If the course requires **source code access**, submit the private GitHub URL separately and arrange access under the course's policy. A private URL alone grants no access. For an offline hand-in, supply the complete project ZIP through the course portal.
+RBL warrants a different test. Its entire advantage disappeared at 10 basis points. Before adjusting the moving averages, check whether brokerage, taxes and execution costs together leave enough room for the strategy to work.
 
-### Troubleshooting
+## How strong was the long-run relationship?
 
-- **The browser shows code** — Open the deployed URL or the downloaded HTML on your computer.
-- **File missing** — Check the branch, spelling and capitalisation. Keep the entry point, HTML and requirements together. These three files alone are sufficient to run the private app.
-- **The cloud account cannot create another private app** — Use the offline HTML or run the commands below for a local demonstration. Retain the private repository setting.
-- **The original results seem unchanged** — Scenario controls affect their own section. Overview, Compare and Data library always show the coursework snapshot.
-- **No classroom internet** — Double-click the downloaded HTML. If your browser blocks downloads inside an embedded app, use the standalone file for exports.
+The ARDL models relate each bank’s log share price to its own history, the Nifty 50 and USD/INR. At the 5% significance level, the bounds test gave a lower threshold of 3.229 and an upper threshold of 4.322.
 
-## Run locally with Python 3.12
+| Bank | One-year F-statistic | Five-year F-statistic | Five-year interpretation |
+|---|---:|---:|---|
+| Axis Bank | 3.617 | 6.054 | Evidence of cointegration |
+| RBL Bank | 2.321 | 4.349 | Just above the upper bound |
+| IDFC First Bank | 3.627 | 2.214 | Below the lower bound |
+| HDFC Bank | 3.047 | 1.618 | Below the lower bound |
 
-From the extracted directory, run the following in a terminal.
+Axis had the clearest five-year result. RBL cleared the upper bound by only 0.027, so its long-run estimates deserve a second check with different lag lengths and sample dates. In the one-year window, the results for Axis and IDFC First were inconclusive. RBL and HDFC fell below the lower bound.
 
-```bash
-python -m pip install -r requirements.txt
-python -m streamlit run streamlit_app.py
-```
+## What to test next
 
-Only Streamlit is required for the hosted view. The [research guide](docs/RESEARCH.md) explains how to rebuild, rerun the Python analyses and test the interface. After editing source files, rebuild and commit the updated HTML as well.
+Estimate the weights and trading rules using only the first four years, freeze them, then evaluate the final year separately. Compare the portfolio with equal weights and each trading rule with buy and hold after costs. The current windows overlap, so comparing them cannot establish how either approach would perform on unseen data.
 
-[GitHub upload instructions](https://docs.github.com/en/repositories/working-with-files/managing-files/adding-a-file-to-a-repository) · [Streamlit deployment](https://docs.streamlit.io/deploy/streamlit-community-cloud/deploy-your-app/deploy) · [Viewer access](https://docs.streamlit.io/deploy/streamlit-community-cloud/share-your-app)
+*Calculations use adjusted daily closes, 252 trading sessions per year and a 6.5% annual risk-free rate. Portfolio means are annualised arithmetic returns. Trading returns compound over the full period. Portfolio rebalancing costs are excluded.*
+
+[Daily data](data) · [All workbooks and charts](results) · [Calculation methods](analysis.py)
